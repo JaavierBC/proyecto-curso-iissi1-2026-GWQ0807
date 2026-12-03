@@ -282,7 +282,7 @@ Es el responsable de la gestión de la plataforma. No es un usuario que suba o d
 ##### R.N.05. Eliminación de apuntes
 
 **Como** moderador,  
-**quiero** que solo el autor de un apunte o un moderador puedan eliminarlo,  
+**quiero** que solo el autor de un apunte o un moderador puedan eliminarlo si el apunte no tiene ninguna denuncia aceptada,  
 **para** evitar que se borre material subido por otros usuarios.  
 
 **Pruebas de aceptación**  

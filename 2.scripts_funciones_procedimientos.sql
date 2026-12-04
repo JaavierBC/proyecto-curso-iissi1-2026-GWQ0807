@@ -5,9 +5,9 @@ CREATE OR REPLACE FUNCTION
 BEGIN
 	RETURN (
    	SELECT COUNT(*)
-      FROM Denuncias D JOIN Apuntes A JOIN Usuarios U
-      ON (D.apunteId = A.apunteId AND A.autorId = U.cuentaId)
-      WHERE U.cuentaId = autorid
+      FROM Denuncias D JOIN Apuntes A
+      ON (D.apunteId = A.apunteId)
+      WHERE A.autorId = autorid AND
    );
 END //
 DELIMITER ;
@@ -20,8 +20,8 @@ CREATE OR REPLACE FUNCTION
 BEGIN 
 	DECLARE resd INT;
 	SELECT COUNT(*) INTO resd
-   FROM Descargas
-   WHERE descargadorId = descargadorid AND apunteId = apunteid;
+   FROM Descargas d
+   WHERE d.descargadorId = descargadorid AND d.apunteId = apunteid;
    RETURN (resd != 0);
 END //
 DELIMITER ;
@@ -34,9 +34,8 @@ CREATE OR REPLACE FUNCTION
 BEGIN 
 	DECLARE resd INT;
 	SELECT COUNT(*) INTO resd
-   FROM Denuncias d JOIN Apuntes a
-   ON (d.apunteId = a.apunteId)
-   WHERE a.apunteId = apunteid;
+   FROM Denuncias d
+   WHERE d.apunteId = apunteid;
    RETURN (resd >= 10);
 END //
 DELIMITER ;
@@ -49,9 +48,8 @@ CREATE OR REPLACE FUNCTION
 BEGIN
 	RETURN (
    	SELECT AVG(puntuación)
-      FROM Reseñas r JOIN Apuntes a
-      ON (r.apunteId = a.apunteId)
-      WHERE a.apunteId = apunteid
+      FROM Reseñas r
+      WHERE r.apunteId = apunteid
    );
 END //
 DELIMITER ;
@@ -63,9 +61,8 @@ CREATE OR REPLACE FUNCTION
 BEGIN
 	RETURN (
    	SELECT COUNT(*)
-      FROM Descargas D JOIN Apuntes A
-      ON (D.apunteId = A.apunteId)
-      WHERE A.apunteId = apunteid
+      FROM Descargas d
+      WHERE d.apunteId = apunteid
    );
 END //
 DELIMITER ;
@@ -84,7 +81,10 @@ BEGIN
    FROM Moderadores m
    WHERE m.cuentaId = cuentaid;
    IF (autorid = cuentaid OR resd > 0) THEN
-   	DELETE FROM Apuntes WHERE apunteId = apunteid;
+	   DELETE FROM Apuntes WHERE apunteId = apunteid;
+   ELSE 
+	   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
+      'Un apunte debe ser eliminado por un moderador existente o su autor.';
    END IF;
 END //
 DELIMITER ;
@@ -100,7 +100,7 @@ BEGIN
    WHERE m.cuentaId = moderadorid;
    IF (resd = 0) THEN
    	SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-      'Una denuncia debe ser revisada por un moderador existente';
+      'Una denuncia debe ser revisada por un moderador existente.';
    ELSEIF (Resolucion) THEN
    	UPDATE Denuncias d SET estado = 'ACEPTADA', d.moderadorId = moderadorid WHERE d.denunciaId = denunciaID;
    ELSE

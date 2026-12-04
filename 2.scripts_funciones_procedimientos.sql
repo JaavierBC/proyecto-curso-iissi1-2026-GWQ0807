@@ -1,111 +1,110 @@
---Funcion01 (Cuenta las denuncias del autor)
+-- Función01: número de denuncias aceptadas sobre los apuntes de un autor (RN-06)
 DELIMITER //
-CREATE OR REPLACE FUNCTION
-	funcion01(autorid INT) RETURNS INT
+CREATE OR REPLACE FUNCTION f_num_denuncias_aceptadas (pAutorId INT) RETURNS INT
 BEGIN
-	RETURN (
-   	SELECT COUNT(*)
-      FROM Denuncias D JOIN Apuntes A
-      ON (D.apunteId = A.apunteId)
-      WHERE A.autorId = autorid AND
-   );
+    RETURN (
+        SELECT COUNT(*)
+        FROM Denuncias D JOIN Apuntes A ON D.apunteId = A.apunteId
+        WHERE A.autorId = pAutorId AND D.estado = 'ACEPTADA'
+    );
 END //
 DELIMITER ;
 
-
---Funcion02 (Indica si existe o no la descarga)
+-- Función02: indica si un usuario ha descargado un apunte (RN-01)
 DELIMITER //
-CREATE OR REPLACE FUNCTION
-	funcion02(descargadorid INT, apunteid INT) RETURNS BOOLEAN
-BEGIN 
-	DECLARE resd INT;
-	SELECT COUNT(*) INTO resd
-   FROM Descargas d
-   WHERE d.descargadorId = descargadorid AND d.apunteId = apunteid;
-   RETURN (resd != 0);
-END //
-DELIMITER ;
-
-
---Funcion03 (Indica si el apunte tiene 10 o mas denuncias pendientes)
-DELIMITER //
-CREATE OR REPLACE FUNCTION
-	funcion03(apunteid INT) RETURNS BOOLEAN
-BEGIN 
-	DECLARE resd INT;
-	SELECT COUNT(*) INTO resd
-   FROM Denuncias d
-   WHERE d.apunteId = apunteid;
-   RETURN (resd >= 10);
-END //
-DELIMITER ;
-
-
---Funcion04 (Calcula la valoracion media de un apunte)
-DELIMITER //
-CREATE OR REPLACE FUNCTION
-	funcion04(apunteid INT) RETURNS DOUBLE
+CREATE OR REPLACE FUNCTION f_usuario_ha_descargado (pDescargadorId INT, pApunteId INT) RETURNS BOOLEAN
 BEGIN
-	RETURN (
-   	SELECT AVG(puntuación)
-      FROM Reseñas r
-      WHERE r.apunteId = apunteid
-   );
+    RETURN EXISTS (
+        SELECT 1
+        FROM Descargas
+        WHERE descargadorId = pDescargadorId AND apunteId = pApunteId
+    );
 END //
 DELIMITER ;
 
---Funcion05 (Cuenta las descargas del apunte)
+-- Función03: indica si un apunte está oculto (RN-04)
 DELIMITER //
-CREATE OR REPLACE FUNCTION
-	funcion05(apunteid INT) RETURNS INT
+CREATE OR REPLACE FUNCTION f_apunte_oculto (pApunteId INT) RETURNS BOOLEAN
 BEGIN
-	RETURN (
-   	SELECT COUNT(*)
-      FROM Descargas d
-      WHERE d.apunteId = apunteid
-   );
+    RETURN (
+        SELECT COUNT(*)
+        FROM Denuncias
+        WHERE apunteId = pApunteId AND estado = 'PENDIENTE'
+    ) >= 10;
 END //
 DELIMITER ;
 
---Procedimiento01 (Borra el apunte si el que lo pide es el autor/moderador)
+-- Función04: valoración media de un apunte (RF-04 y RF-05)
 DELIMITER //
-CREATE OR REPLACE PROCEDURE
-	procedimiento01(apunteid INT, cuentaid INT)
+CREATE OR REPLACE FUNCTION f_valoracion_media (pApunteId INT) RETURNS DOUBLE
 BEGIN
-	DECLARE autorid INT;
-   DECLARE resd INT;
-   SELECT autorid INTO autorid
-   FROM Apuntes a
-   WHERE a.apunteId = apunteid;
-   SELECT COUNT(*) INTO resd
-   FROM Moderadores m
-   WHERE m.cuentaId = cuentaid;
-   IF (autorid = cuentaid OR resd > 0) THEN
-	   DELETE FROM Apuntes WHERE apunteId = apunteid;
-   ELSE 
-	   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-      'Un apunte debe ser eliminado por un moderador existente o su autor.';
-   END IF;
+    RETURN (
+        SELECT AVG(puntuación)
+        FROM Reseñas
+        WHERE apunteId = pApunteId
+    );
 END //
 DELIMITER ;
 
---Procedimiento02 (Cambia el estado de la denuncia y anota el moderador que la reviso)
+-- Función05: número de descargas de un apunte (RF-04)
 DELIMITER //
-CREATE OR REPLACE PROCEDURE
-	procedimiento02(denunciaid INT, moderadorid INT, Resolucion BOOLEAN)
+CREATE OR REPLACE FUNCTION f_num_descargas (pApunteId INT) RETURNS INT
 BEGIN
-	DECLARE resd INT;
-	SELECT COUNT(*) INTO resd
-   FROM Moderadores m
-   WHERE m.cuentaId = moderadorid;
-   IF (resd = 0) THEN
-   	SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-      'Una denuncia debe ser revisada por un moderador existente.';
-   ELSEIF (Resolucion) THEN
-   	UPDATE Denuncias d SET estado = 'ACEPTADA', d.moderadorId = moderadorid WHERE d.denunciaId = denunciaID;
-   ELSE
-   	UPDATE Denuncias d SET estado = 'RECHAZADA', d.moderadorId = moderadorid WHERE d.denunciaId = denunciaID;
-   END IF;
-   
+    RETURN (
+        SELECT COUNT(*)
+        FROM Descargas
+        WHERE apunteId = pApunteId
+    );
+END //
+DELIMITER ;
+
+-- Procedimiento01: elimina un apunte si lo pide su autor o un moderador (RN-05)
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_eliminar_apunte (pApunteId INT, pCuentaId INT)
+BEGIN
+    DECLARE vAutorId INT;
+    DECLARE vEsModerador INT;
+
+    IF NOT EXISTS (SELECT 1 FROM Apuntes WHERE apunteId = pApunteId) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El apunte no existe';
+    END IF;
+
+    SELECT autorId INTO vAutorId
+    FROM Apuntes
+    WHERE apunteId = pApunteId;
+
+    SELECT COUNT(*) INTO vEsModerador
+    FROM Moderadores
+    WHERE cuentaId = pCuentaId;
+
+    IF vAutorId = pCuentaId OR vEsModerador > 0 THEN
+        DELETE FROM Apuntes WHERE apunteId = pApunteId;
+    ELSE
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Solo el autor o un moderador pueden eliminar un apunte';
+    END IF;
+END //
+DELIMITER ;
+
+-- Procedimiento 02: acepta o rechaza una denuncia pendiente y guarda el moderador (RG-03)
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_revisar_denuncia (pDenunciaId INT, pModeradorId INT, pAceptada BOOLEAN)
+BEGIN
+    DECLARE vEstado VARCHAR(20);
+
+    SELECT estado INTO vEstado
+    FROM Denuncias
+    WHERE denunciaId = pDenunciaId;
+
+    IF vEstado IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La denuncia no existe';
+    ELSEIF vEstado != 'PENDIENTE' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La denuncia ya ha sido revisada';
+    ELSEIF NOT EXISTS (SELECT 1 FROM Moderadores WHERE cuentaId = pModeradorId) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Una denuncia debe ser revisada por un moderador existente';
+    ELSE
+        UPDATE Denuncias
+        SET estado = IF(pAceptada, 'ACEPTADA', 'RECHAZADA'), moderadorId = pModeradorId
+        WHERE denunciaId = pDenunciaId;
+    END IF;
 END //
 DELIMITER ;

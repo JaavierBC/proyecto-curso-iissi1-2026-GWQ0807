@@ -115,13 +115,35 @@ INSERT INTO Administradores (cuentaId) VALUES
 
 
 
+-- Comprobación del funcionamiento del CONSTRAINT de Tabla Cursos 
+INSERT INTO Cursos (cursoId, nombre) VALUES 
+(4, '4'); 
 
+-- Comprobación del funcionamiento del CONSTRAINT de Tabla Asignaturas 
+INSERT INTO Asignaturas (asignaturaId, cursoId, código, nombre, créditos) VALUES
+(4, 4, '2050030', 'Criptografia', 0); 
 
+-- Comporbación del funcionamiento del PRIMERO CONSTRAINT de Tabla Apuntes
+INSERT INTO Apuntes (apunteId, asignaturaId, autorId, título, descripción, fechaSubida, archivo, añoAcadémico, tipo) VALUES 
+(5, 4, 3, 'Busqueda Informada', 'Apuntes de Teoría del tema 1', '2026-12-13', 'tema1.pdf', '2026/27', 'TEORÍA');  
+ 
+-- Comporbación del funcionamiento del SEGUNDO CONSTRAINT de Tabla Apuntes
+INSERT INTO Apuntes (apunteId, asignaturaId, autorId, título, descripción, fechaSubida, archivo, añoAcadémico, tipo) VALUES 
+(5, 4, 3, 'Busqueda Informada', 'Apuntes de Teoría del tema 1', '2026-12-13', 'tema1.pdf', '2026/27', 'PRUEBAS');  
+ 
+-- Comprobación del funcionamiento del CONSTRAINT de Tabla Reseñas
+INSERT INTO Resenas (reseñaId, apunteId, usuarioId, puntuación, comentario, fecha) VALUES
+(5, 1, 3, 0, 'buenos apuntes', '2026-12-06');
 
+-- Comprobación del funcionamiento del PRIMERO CONSTRAINT Tabla Denuncias
+INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fecha, estado) VALUES
+(8, 4, 2, 1, 'hay muchos errores', '2026-12-11', 'NULL');
 
-
-
-
+-- Comprobación del funcionamiento del  SEGUNDO CONSTRAINT de Tabla Denuncias
+INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fecha, estado) VALUES
+(8, 4, 2, 1, 'hay muchos errores', '2026-12-11', 'PENDIENTE');
+INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fecha, estado) VALUES
+(8, 4, 2, NULL, 'hay muchos errores', '2026-12-11', 'ACEPTADA');
 
 
 

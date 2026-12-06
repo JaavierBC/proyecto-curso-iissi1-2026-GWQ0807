@@ -59,3 +59,72 @@ INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fec
 
 -- población que no se execute porque no respetca CONSTRAINTS y TRIGGERS 
 
+-- compruebación del funcionamiento del trigger 01
+INSERT INTO Resenas (reseñaId, apunteId, usuarioId, puntuación, comentario, fecha) VALUES
+(5, 1, 2, 5, 'buenos apuntes', '2026-12-06'),
+(6, 2, 5, 3, 'apuntes super', '2026-12-11');  
+
+-- comprobación del funcionamiento del trigger 02
+INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fecha, estado) VALUES 
+(3, 1, 2, NULL, 'apuntes con errores', '2026-10-19', 'PENDIENTE');  
+
+-- comprobación del funcionamiento del trigger 03
+INSERT INTO Cuentas (cuentaId, email, nombre, contraseña) VALUES
+(6, 'cris@mail.com', 'Cris', '1239'),
+(7, 'vivi@mail.com', 'Vivi', '1235'),
+(8, 'tom@mail.com', 'Tom', '1236'), 
+(9, 'cristina@mail.com', 'Cristina', '1237'),
+(10, 'sofia@mail.com', 'Sofia', '1238');
+
+INSERT INTO Usuarios (cuentaId) VALUES
+(6), 
+(7), 
+(8),
+(9), 
+(10); 
+
+INSERT INTO Descargas (descargaId, descargadorId, apunteId, fecha) VALUES
+(7, 6, 1, '2026-12-06'), 
+(8, 7, 1, '2026-12-10'),
+(9, 8, 1, '2026-12-08'), 
+(10, 9, 1, '2026-12-05'), 
+(11, 10, 1, '2026-12-07'); 
+
+INSERT INTO Denuncias (denunciaId, apunteId, usuarioId, moderadorId, motivo, fecha, estado) VALUES
+(3, 1, 6, 1, 'hay muchos errores', '2026-12-11', 'ACEPTADA'), 
+(4, 1, 7, 1, 'hay informaciones erroneas', '2026-12-11', 'ACEPTADA'),
+(5, 1, 8, 1, 'faltan cosas esenciales', '2026-12-08', 'ACEPTADA'), 
+(6, 1, 9, 1, 'incorrectos', '2026-12-06', 'ACEPTADA'), 
+(7, 1, 10, 1, 'incoherencias', '2026-12-08', 'ACEPTADA'); 
+
+
+INSERT INTO Apuntes (apunteId, asignaturaId, autorId, título, descripción, fechaSubida, archivo, añoAcadémico, tipo) VALUES 
+(5, 4, 2, 'Busqueda Informada', 'Apuntes de Teoría del tema 1', '2026-12-13', 'tema1.pdf', '2026/27', 'TEORÍA');  
+
+-- comprobación del funcionamiento del trigger 04
+DELETE FROM Apuntes
+WHERE apunteId = 1; 
+
+-- comprobación del funcionamiento del trigger 05
+INSERT INTO Usuarios (cuentaId) VALUES 
+(4); 
+
+-- comprobación del funcionamiento del trigger 06
+INSERT INTO Administradores (cuentaId) VALUES 
+(6);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

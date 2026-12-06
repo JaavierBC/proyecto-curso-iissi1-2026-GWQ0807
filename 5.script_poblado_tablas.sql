@@ -44,7 +44,7 @@ INSERT INTO Descargas (descargaId, descargadorId, apunteId, fecha) VALUES
 (6, 3, 1, '2026-12-05'); 
 
 
-INSERT INTO Resenas (reseñaId, apunteId, usuarioId, puntuación, comentario, fecha) VALUES
+INSERT INTO Reseñas (reseñaId, apunteId, usuarioId, puntuación, comentario, fecha) VALUES
 (1, 1, 5, 5, 'apuntes muy claros y bien organizados', '2026-12-06'), 
 (2, 4, 2, 3, 'apuntes bastantes buenos hechos pero faltan algunas cosas', '2026-12-11'),  
 (3, 3, 3, 4, NULL, '2026-12-11'),

@@ -85,7 +85,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- Procedimiento 02: acepta o rechaza una denuncia pendiente y guarda el moderador (RG-03)
+-- Procedimiento02: acepta o rechaza una denuncia pendiente y guarda el moderador (RG-03)
 DELIMITER //
 CREATE OR REPLACE PROCEDURE p_revisar_denuncia (pDenunciaId INT, pModeradorId INT, pAceptada BOOLEAN)
 BEGIN

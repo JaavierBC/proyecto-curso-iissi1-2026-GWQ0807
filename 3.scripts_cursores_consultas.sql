@@ -48,11 +48,11 @@ WHERE r.apunteId = 1
 ORDER BY r.fecha DESC;
 
 -- Consulta06: apuntes subidos por un usuario (RF-06)
--- En este caso se pone el ejemplo de que el usuario elegido es el que tiene id 1
+-- En este caso se pone el ejemplo de que el usuario elegido es el que tiene id 2
 SELECT ap.apunteId, ap.título, ap.descripción, ap.tipo, ap.añoAcadémico, ap.fechaSubida, a.nombre AS asignatura
 FROM Apuntes ap
     JOIN Asignaturas a ON ap.asignaturaId = a.asignaturaId
-WHERE ap.autorId = 1
+WHERE ap.autorId = 2
     AND NOT f_apunte_oculto(ap.apunteId)
 ORDER BY ap.fechaSubida DESC;
 
@@ -66,10 +66,10 @@ WHERE d.descargadorId = 1
 ORDER BY d.fecha DESC;
 
 -- Consulta08: número de denuncias aceptadas de un usuario (RF-08)
--- En este caso se pone el ejemplo de que el usuario elegido es el que tiene id 1
+-- En este caso se pone el ejemplo de que el usuario elegido es el que tiene id 3
 SELECT nombre, f_num_denuncias_aceptadas(cuentaId) AS denunciasAceptadas
 FROM Cuentas
-WHERE cuentaId = 1;
+WHERE cuentaId = 3;
 
 -- Consulta09: denuncias pendientes de revisar junto con el apunte denunciado (RF-09)
 -- En este caso hemos decidido incluir el archivo ya que el moderador necesita revisarlo para poder valorar si acepta la denuncia o no

@@ -45,7 +45,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- Trigger04: los apuntes con denuncias aceptadas no pueden ser borrados
+-- Trigger04: los apuntes con denuncias aceptadas no pueden ser borrados (RN-05)
 DELIMITER //
 CREATE OR REPLACE TRIGGER borrado_apunte_con_denuncias
 BEFORE DELETE ON Apuntes

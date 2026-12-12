@@ -492,23 +492,44 @@ Todas las relaciones están en 3FN.
 
 ## 8. Matriz de trazabilidad MC/SQL:
 
-|                | Cuenta | Usuario | Moderador | Administrador | Apunte | Descarga | Reseña | Denuncia | Asignatura | Curso |
-|:---------------|:-------|:--------|:----------|:--------------|:-------|:---------|:-------|:---------|:-----------|:------|
-| Cuentas        |   x    |         |           |               |        |          |        |          |            |       |
-| Usuarios       |        |   x     |           |               |        |          |        |          |            |       |
-| Moderadores    |        |         |    x      |               |        |          |        |          |            |       |
-| Administrador  |        |         |           |      x        |        |          |        |          |            |       |
-| Apuntes        |        |         |           |               |   x    |          |        |          |            |       |
-| Descargas      |        |         |           |               |        |    x     |        |          |            |       |
-| Reseñas        |        |         |           |               |        |          |   x    |          |            |       |
-| Denuncias      |        |         |           |               |        |          |        |    x     |            |       |
-| Asignaturas    |        |         |           |               |        |          |        |          |     x      |       |
-| Cursos         |        |         |           |               |        |          |        |          |            |   x   |
+|                                    | Cuenta | Usuario | Moderador | Administrador | Apunte | Descarga | Reseña | Denuncia | Asignatura | Curso |
+|:-----------------------------------|:-------|:--------|:----------|:--------------|:-------|:---------|:-------|:---------|:-----------|:------|
+| Cuentas                            |   X    |         |           |               |        |          |        |          |            |       |
+| Usuarios                           |        |    X    |           |               |        |          |        |          |            |       |
+| Moderadores                        |        |         |    X      |               |        |          |        |          |            |       |
+| Administrador                      |        |         |           |      X        |        |          |        |          |            |       |
+| Apuntes                            |        |         |           |               |   X    |          |        |          |            |       |
+| Descargas                          |        |         |           |               |        |    X     |        |          |            |       |
+| Reseñas                            |        |         |           |               |        |          |   X    |          |            |       |
+| Denuncias                          |        |         |           |               |        |          |        |    X     |            |       |
+| Asignaturas                        |        |         |           |               |        |          |        |          |     X      |       |
+| Cursos                             |        |         |           |               |        |          |        |          |            |   X   |
+| Reseña_legítima (TRIG)             |        |    X    |           |               |   X    |    X     |   X    |          |            |       |
+| Denuncia_no_propia (TRIG)          |        |    X    |           |               |   X    |          |        |    X     |            |       |
+| Usuario_con_denuncias (TRIG)       |        |    X    |           |               |   X    |          |        |    X     |            |       |
+| Borrado_apunte_con_denuncias (TRIG)|        |         |           |               |   X    |          |        |    X     |            |       |
+| Cuenta_usuario (TRIG)              |   X    |    X    |           |      X        |        |          |        |          |            |       |
+| Cuenta_administrador (TRIG)        |   X    |    X    |           |      X        |        |          |        |          |            |       |
+| Descarga_apunte_oculto (TRIG)      |        |         |           |               |   X    |    X     |        |          |            |       |
+| CursoVálido (CONST)                |        |         |           |               |        |          |        |          |            |   X   |
+| CréditosPositivos (CONST)          |        |         |           |               |        |          |        |          |     X      |       |
+| FormatoAñoAcadémico (CONST)        |        |         |           |               |   X    |          |        |          |            |       |
+| TipoVálidoApunte (CONST)           |        |         |           |               |   X    |          |        |          |            |       |
+| RI03_PuntuaciónEntre1y5 (CONST)    |        |         |           |               |        |          |   X    |          |            |       |
+| EstadoDenunciaVálido (CONST)       |        |         |           |               |        |          |        |    X     |            |       |
+| RI04_ModeradorSoloSiRevisada (CONST)|        |         |           |               |        |          |        |    X     |            |       |
+
+
+
+
+
+
+
 | CONST-1 (RN-1)       |        |    X    |           |               |   X    |    X     |   X    |          |            |       |
 | CONST-2 (RN-2)       |        |    X    |           |               |   X    |          |   X    |          |            |       |
 | CONST-3 (RN-3)       |        |    X    |           |               |   X    |          |        |    X     |            |       |
 | CONST-4 (RN-5)       |        |    X    |     X     |               |   X    |          |        |          |            |       |
-| TRIG-1  (RN-4)       |        |    X    |           |               |   X    |          |        |    X     |            |       |
+
 | TRIG-2/CONST-5 (RN-6)|        |    X    |           |               |   X    |          |        |    X     |            |       |
 
 

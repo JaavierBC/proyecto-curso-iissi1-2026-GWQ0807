@@ -84,7 +84,7 @@ Es cualquier estudiante registrado en la plataforma. Puede consultar y buscar ap
 
 #### Moderador
 
-Es un usuario con permisos de moderación, por lo que puede hacer todo lo que hace un usuario. Además, revisa las denuncias y decide si se aceptan o se rechazan, consulta las denuncias aceptadas de cada usuario para detectar a los reincidentes, y puede eliminar apuntes de cualquier autor. Es el responsable de mantener el contenido de la plataforma en buen estado.
+Es un usuario con permisos de moderación, por lo que puede hacer todo lo que hace un usuario. Además, revisa las denuncias y decide si se aceptan o se rechazan, consulta las denuncias aceptadas de cada usuario para detectar a los reincidentes, y puede eliminar apuntes de cualquier autor, excepto los que tienen alguna denuncia aceptada. Es el responsable de mantener el contenido de la plataforma en buen estado.
 
 #### Administrador
 
@@ -409,7 +409,7 @@ Objetos involucrados:
 | RN-2  |        |    X    |           |               |   X    |          |   X    |          |            |       |
 | RN-3  |        |    X    |           |               |   X    |          |        |    X     |            |       |
 | RN-4  |        |    X    |           |               |   X    |          |        |    X     |            |       |
-| RN-5  |        |    X    |     X     |               |   X    |          |        |          |            |       |
+| RN-5  |        |    X    |     X     |               |   X    |          |        |    X     |            |       |
 | RN-6  |        |    X    |           |               |   X    |          |        |    X     |            |       |
 
 Nota: Cuenta está vacía al ser clase padre de usuario y administrador. Los requisitos se refieren a estos más que a la cuenta.  
@@ -489,35 +489,41 @@ Todas las relaciones están en 3FN.
 - **2FN:** todas las claves primarias tienen un solo atributo. En `Descargas`, `Reseñas` y `Denuncias` hay además una clave alternativa compuesta formada por el usuario y el apunte (`usuarioId` y `apunteId`, o `descargadorId` y `apunteId` en `Descargas`). En ellas, los atributos que no forman parte de ninguna clave (`fecha`, `puntuación`, `comentario`, `motivo`, `estado` y `moderadorId`) dependen de la pareja completa y no de uno solo de sus atributos, por lo que no hay dependencias parciales.
 - **3FN:** ningún atributo que no forme parte de una clave candidata depende de otro atributo que tampoco forme parte de ella, así que no hay dependencias transitivas. Por ejemplo, el curso de un apunte no se guarda en `Apuntes`, porque `apunteId` → `asignaturaId` → `cursoId` sería una dependencia transitiva. El curso se obtiene a través de `Asignaturas`.
 
-
 ## 8. Matriz de trazabilidad MC/SQL:
 
-|                                    | Cuenta | Usuario | Moderador | Administrador | Apunte | Descarga | Reseña | Denuncia | Asignatura | Curso |
-|:-----------------------------------|:-------|:--------|:----------|:--------------|:-------|:---------|:-------|:---------|:-----------|:------|
-| Cuentas                            |   X    |         |           |               |        |          |        |          |            |       |
-| Usuarios                           |        |    X    |           |               |        |          |        |          |            |       |
-| Moderadores                        |        |         |    X      |               |        |          |        |          |            |       |
-| Administrador                      |        |         |           |      X        |        |          |        |          |            |       |
-| Apuntes                            |        |         |           |               |   X    |          |        |          |            |       |
-| Descargas                          |        |         |           |               |        |    X     |        |          |            |       |
-| Reseñas                            |        |         |           |               |        |          |   X    |          |            |       |
-| Denuncias                          |        |         |           |               |        |          |        |    X     |            |       |
-| Asignaturas                        |        |         |           |               |        |          |        |          |     X      |       |
-| Cursos                             |        |         |           |               |        |          |        |          |            |   X   |
-| Reseña_legítima (TRIG)             |        |    X    |           |               |   X    |    X     |   X    |          |            |       |
-| Denuncia_no_propia (TRIG)          |        |    X    |           |               |   X    |          |        |    X     |            |       |
-| Usuario_con_denuncias (TRIG)       |        |    X    |           |               |   X    |          |        |    X     |            |       |
-| Borrado_apunte_con_denuncias (TRIG)|        |         |           |               |   X    |          |        |    X     |            |       |
-| Cuenta_usuario (TRIG)              |   X    |    X    |           |      X        |        |          |        |          |            |       |
-| Cuenta_administrador (TRIG)        |   X    |    X    |           |      X        |        |          |        |          |            |       |
-| Descarga_apunte_oculto (TRIG)      |        |         |           |               |   X    |    X     |        |          |            |       |
-| CursoVálido (CONST)                |        |         |           |               |        |          |        |          |            |   X   |
-| CréditosPositivos (CONST)          |        |         |           |               |        |          |        |          |     X      |       |
-| FormatoAñoAcadémico (CONST)        |        |         |           |               |   X    |          |        |          |            |       |
-| TipoVálidoApunte (CONST)           |        |         |           |               |   X    |          |        |          |            |       |
-| RI03_PuntuaciónEntre1y5 (CONST)    |        |         |           |               |        |          |   X    |          |            |       |
-| EstadoDenunciaVálido (CONST)       |        |         |           |               |        |          |        |    X     |            |       |
-| RI04_ModeradorSoloSiRevisada (CONST)|        |         |           |               |        |          |        |    X     |            |       |
+|                                           | Cuenta | Usuario | Moderador | Administrador | Apunte | Descarga | Reseña | Denuncia | Asignatura | Curso |
+|:------------------------------------------|:-------|:--------|:----------|:--------------|:-------|:---------|:-------|:---------|:-----------|:------|
+| Cuentas                                   |   X    |         |           |               |        |          |        |          |            |       |
+| Usuarios                                  |        |    X    |           |               |        |          |        |          |            |       |
+| Moderadores                               |        |         |     X     |               |        |          |        |          |            |       |
+| Administradores                           |        |         |           |       X       |        |          |        |          |            |       |
+| Apuntes                                   |        |         |           |               |   X    |          |        |          |            |       |
+| Descargas                                 |        |         |           |               |        |    X     |        |          |            |       |
+| Reseñas                                   |        |         |           |               |        |          |   X    |          |            |       |
+| Denuncias                                 |        |         |           |               |        |          |        |    X     |            |       |
+| Asignaturas                               |        |         |           |               |        |          |        |          |     X      |       |
+| Cursos                                    |        |         |           |               |        |          |        |          |            |   X   |
+| f_num_denuncias_aceptadas (FUNC)          |        |    X    |           |               |   X    |          |        |    X     |            |       |
+| f_usuario_ha_descargado (FUNC)            |        |    X    |           |               |   X    |    X     |        |          |            |       |
+| f_apunte_oculto (FUNC)                    |        |         |           |               |   X    |          |        |    X     |            |       |
+| f_valoracion_media (FUNC)                 |        |         |           |               |   X    |          |   X    |          |            |       |
+| f_num_descargas (FUNC)                    |        |         |           |               |   X    |    X     |        |          |            |       |
+| p_eliminar_apunte (PROC)                  |        |    X    |     X     |               |   X    |          |        |          |            |       |
+| p_revisar_denuncia (PROC)                 |        |         |     X     |               |        |          |        |    X     |            |       |
+| reseña_legítima (TRIG)                    |        |    X    |           |               |   X    |    X     |   X    |          |            |       |
+| denuncia_no_propia (TRIG)                 |        |    X    |           |               |   X    |          |        |    X     |            |       |
+| usuario_con_denuncias (TRIG)              |        |    X    |           |               |   X    |          |        |    X     |            |       |
+| borrado_apunte_con_denuncias (TRIG)       |        |         |           |               |   X    |          |        |    X     |            |       |
+| cuenta_usuario (TRIG)                     |   X    |    X    |           |       X       |        |          |        |          |            |       |
+| cuenta_administrador (TRIG)               |   X    |    X    |           |       X       |        |          |        |          |            |       |
+| descarga_apunte_oculto (TRIG)             |        |         |           |               |   X    |    X     |        |    X     |            |       |
+| CursoVálido (CONST)                       |        |         |           |               |        |          |        |          |            |   X   |
+| CréditosPositivos (CONST)                 |        |         |           |               |        |          |        |          |     X      |       |
+| FormatoAñoAcadémico (CONST)               |        |         |           |               |   X    |          |        |          |            |       |
+| TipoVálidoApunte (CONST)                  |        |         |           |               |   X    |          |        |          |            |       |
+| RI03_PuntuaciónEntre1y5 (CONST)           |        |         |           |               |        |          |   X    |          |            |       |
+| EstadoDenunciaVálido (CONST)              |        |         |           |               |        |          |        |    X     |            |       |
+| RI04_ModeradorSoloSiRevisada (CONST)      |        |         |     X     |               |        |          |        |    X     |            |       |
 
 ## Referencias
 

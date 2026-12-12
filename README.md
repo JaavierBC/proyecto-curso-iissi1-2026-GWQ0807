@@ -519,20 +519,6 @@ Todas las relaciones están en 3FN.
 | EstadoDenunciaVálido (CONST)       |        |         |           |               |        |          |        |    X     |            |       |
 | RI04_ModeradorSoloSiRevisada (CONST)|        |         |           |               |        |          |        |    X     |            |       |
 
-
-
-
-
-
-
-| CONST-1 (RN-1)       |        |    X    |           |               |   X    |    X     |   X    |          |            |       |
-| CONST-2 (RN-2)       |        |    X    |           |               |   X    |          |   X    |          |            |       |
-| CONST-3 (RN-3)       |        |    X    |           |               |   X    |          |        |    X     |            |       |
-| CONST-4 (RN-5)       |        |    X    |     X     |               |   X    |          |        |          |            |       |
-
-| TRIG-2/CONST-5 (RN-6)|        |    X    |           |               |   X    |          |        |    X     |            |       |
-
-
 ## Referencias
 
 [Wuolah](https://wuolah.com/us-escuela-tecnica-superior-ingenieria-informatica/grado-ingenieria-informatica-ingenieria-software)

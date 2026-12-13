@@ -128,3 +128,4 @@ CREATE TABLE Denuncias(
 	CONSTRAINT EstadoDenunciaVálido CHECK (estado IN ('PENDIENTE','ACEPTADA','RECHAZADA')),
 	CONSTRAINT RI04_ModeradorSoloSiRevisada CHECK ((estado = 'PENDIENTE' AND moderadorId IS NULL) OR (estado != 'PENDIENTE' AND moderadorId IS NOT NULL))
 );
+

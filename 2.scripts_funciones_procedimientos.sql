@@ -63,7 +63,6 @@ DELIMITER //
 CREATE OR REPLACE PROCEDURE p_eliminar_apunte (pApunteId INT, pCuentaId INT)
 BEGIN
     DECLARE vAutorId INT;
-    DECLARE vEsModerador INT;
 
     IF NOT EXISTS (SELECT 1 FROM Apuntes WHERE apunteId = pApunteId) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El apunte no existe';
@@ -73,11 +72,11 @@ BEGIN
     FROM Apuntes
     WHERE apunteId = pApunteId;
 
-    SELECT COUNT(*) INTO vEsModerador
-    FROM Moderadores
-    WHERE cuentaId = pCuentaId;
-
-    IF vAutorId = pCuentaId OR vEsModerador > 0 THEN
+    IF vAutorId=pCuentaId OR EXISTS(
+        SELECT 1 
+        FROM Moderadores
+        WHERE cuentaId = pCuentaId
+        ) THEN
         DELETE FROM Apuntes WHERE apunteId = pApunteId;
     ELSE
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Solo el autor o un moderador pueden eliminar un apunte';
